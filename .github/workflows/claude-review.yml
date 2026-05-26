@@ -1,0 +1,47 @@
+﻿name: Claude Code Review CI
+
+on:
+  push:
+    branches: [ master, main ]
+  pull_request:
+    branches: [ master, main ]
+
+jobs:
+  claude-review:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Review changed files with Claude
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          echo "=== Claude Code Review ==="
+          claude -p --max-turns 3 --output-format json \
+            "Review src/auth.php for security issues. Be concise." \
+            > review_result.json
+          cat review_result.json
+
+      - name: Parse review result
+        run: |
+          echo "=== Review Summary ==="
+          cat review_result.json | python3 -c "
+          import json, sys
+          data = json.load(sys.stdin)
+          print('Result:', data.get('result', 'No result'))
+          print('Turns used:', data.get('num_turns', 0))
+          print('Cost USD:', data.get('total_cost_usd', 0))
+          "
+
+      - name: Upload review artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: claude-review-result
+          path: review_result.json
