@@ -1,0 +1,1 @@
+﻿hashPassword函数使用BCRYPT算法对密码进行哈希处理，用于安全存储密码。

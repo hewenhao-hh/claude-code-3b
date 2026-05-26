@@ -1,0 +1,23 @@
+{
+  "file": "src/auth.php",
+  "functions": [
+    {
+      "name": "getUserById",
+      "signature": "getUserById(int $id): ?array",
+      "line": 6,
+      "description": "根据用户ID查询用户信息，返回用户数组或null"
+    },
+    {
+      "name": "validateToken",
+      "signature": "validateToken(string $token): bool",
+      "line": 15,
+      "description": "验证token是否有效（长度是否为32位）"
+    },
+    {
+      "name": "hashPassword",
+      "signature": "hashPassword(string $password): string",
+      "line": 19,
+      "description": "使用BCRYPT算法对密码进行哈希处理"
+    }
+  ]
+}
